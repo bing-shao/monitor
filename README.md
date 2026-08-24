@@ -20,7 +20,7 @@
 
 | 模块 | 说明 |
 | --- | --- |
-| 错误监控 | JS 运行时错误、Promise 未捕获、资源加载失败、Vue 组件错误 |
+| 错误监控 | JS 运行时错误、Promise 未捕获、资源加载失败、Vue / React 组件错误 |
 | 性能监控 | TTFB / FP / FCP / LCP / CLS / INP / 加载耗时，资源耗时聚合 |
 | 行为监控 | 点击、输入、路由变化、页面 PV |
 | 请求监控 | XHR / fetch 拦截，耗时、状态码、失败率 |
@@ -62,7 +62,7 @@ npm run dev:demo
 ### 方式一：npm 包
 
 ```bash
-npm install @monitor/sdk
+npm install @bing0309/monitor
 ```
 
 ### 方式二：CDN / UMD
@@ -78,7 +78,7 @@ npm install @monitor/sdk
 
 ```ts
 import { createApp } from 'vue';
-import Monitor from '@monitor/sdk';
+import Monitor from '@bing0309/monitor';
 
 const app = createApp(App);
 
@@ -86,7 +86,8 @@ Monitor.init({
   appId: 'web-main',                  // 必填：应用标识
   reportUrl: '/report',               // 必填：上报地址
   userId: getUser().id,               // 用户标识
-  vue: app,                           // 可选：自动接入 Vue 错误监听
+  framework: 'vue',                   // 可选：声明框架类型 'vue' | 'react'，自动接入对应框架错误监听
+  vue: app,                           // Vue3 可选：传 app 实例（framework: 'vue' 时也支持仅传此配置）
   release: '1.4.2',
   environment: 'production',
   debug: false,
@@ -114,10 +115,82 @@ monitor.setEnabled(false);                           // 暂停上报
 monitor.destroy();                                   // 销毁
 ```
 
+### 枚举说明
+
+SDK 导出的 3 个枚举与上报数据结构绑定，使用 `report()` / `addBreadcrumb()` / 自定义插件时可直接引用，享受完整类型提示：
+
+#### `ReportType`（上报数据类型）
+
+```ts
+enum ReportType {
+  JS_ERROR = 'js_error',        // JS 运行时错误
+  PROMISE_ERROR = 'promise_error', // Promise 未捕获
+  RESOURCE_ERROR = 'resource_error', // 资源加载失败
+  VUE_ERROR = 'vue_error',      // Vue 组件错误
+  REACT_ERROR = 'react_error',  // React 组件错误
+  PERFORMANCE = 'performance',  // 性能指标
+  BEHAVIOR = 'behavior',        // 用户行为
+  REQUEST = 'request',          // 网络请求
+  PAGE_VIEW = 'page_view',      // 页面 PV
+  WHITE_SCREEN = 'white_screen', // 白屏检测
+}
+```
+
+#### `BehaviorType`（用户行为类型）
+
+```ts
+enum BehaviorType { CLICK, INPUT, NAVIGATE, REQUEST, CUSTOM }
+```
+
+#### `RequestMethod`（请求方法）
+
+```ts
+enum RequestMethod { GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS }
+```
+
+#### 枚举使用示例
+
+```ts
+import Monitor, { ReportType, BehaviorType, RequestMethod } from '@bing0309/monitor';
+
+const monitor = Monitor.init({ appId: 'x', reportUrl: '/report' });
+
+// 手动上报任意类型（枚举作为 type，写错会触发 TS 报错）
+monitor.report({
+  type: ReportType.REACT_ERROR,
+  message: '按钮组件渲染失败',
+  componentStack: '    at Button\n    at App',
+});
+
+// 添加用户行为栈
+monitor.addBreadcrumb({
+  type: BehaviorType.CUSTOM,
+  message: '用户点击了结算按钮',
+  pageUrl: location.href,
+  time: Date.now(),
+  data: { source: 'checkout' },
+});
+
+// 自定义插件内部同样使用枚举
+const plugin: Plugin = {
+  name: 'my-plugin',
+  setup(ctx) {
+    ctx.report({
+      type: ReportType.REQUEST,
+      method: RequestMethod.POST,
+      url: '/api/login',
+      status: 200,
+      duration: 120,
+      success: true,
+    });
+  },
+};
+```
+
 ### 自定义插件
 
 ```ts
-import Monitor, { type Plugin } from '@monitor/sdk';
+import Monitor, { type Plugin } from '@bing0309/monitor';
 
 const myPlugin: Plugin = {
   name: 'my-plugin',
@@ -131,6 +204,43 @@ const myPlugin: Plugin = {
 
 Monitor.init({ appId: 'x', reportUrl: '/report', plugins: [myPlugin] });
 ```
+
+### 初始化（React 应用）
+
+```tsx
+import React from 'react';
+import Monitor, { createReactErrorBoundary } from '@bing0309/monitor';
+
+// 1. 初始化（framework 声明为 react，自动注册 React 错误插件）
+const monitor = Monitor.init({
+  appId: 'web-react-app',
+  reportUrl: '/report',
+  framework: 'react',                 // 关键：声明框架类型
+  userId: 'u_1001',
+  release: '1.4.2',
+  environment: 'production',
+});
+
+// 2. 创建 ErrorBoundary（传入项目中的 React，SDK 不依赖 react）
+const ErrorBoundary = createReactErrorBoundary(React, {
+  fallback: <h1>页面出错了</h1>,      // 可选：兜底 UI
+  onError: (error, info) => {          // 可选：自定义上报钩子，返回 false 可阻止默认上报
+    console.error('component error', error, info.componentStack);
+  },
+});
+
+// 3. 包裹应用
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <YourApp />
+    </ErrorBoundary>
+  );
+}
+```
+
+> React 没有类似 Vue 的全局 `errorHandler`，组件错误必须通过 `ErrorBoundary` 捕获；
+> 其余能力（JS 错误 / Promise / 资源 / 性能 / 行为 / 请求 / 白屏）与框架无关，开箱即用。
 
 ## SDK 打包产物
 
@@ -155,7 +265,7 @@ monitor/
 │   │   ├── src/
 │   │   │   ├── index.ts        # 入口：Monitor.init() 单例
 │   │   │   ├── core/           # monitor / transport / queue
-│   │   │   ├── plugins/        # error / performance / behavior / request / whiteScreen / vue
+│   │   │   ├── plugins/        # error / performance / behavior / request / whiteScreen / vue / react
 │   │   │   ├── utils/          # browser / breadcrumb / logger
 │   │   │   └── types/          # 类型定义
 │   │   └── rollup.config.mjs
@@ -177,3 +287,7 @@ monitor/
 - **上报域名**：生产环境建议独立上报域名（如 `monitor.example.com`），并在 SDK `ignoreUrls` 中忽略自身
 - **SourceMap**：错误堆栈可配合 sourcemap 做还原定位
 - **扩展**：SDK 采用插件化架构，可编写自定义插件接入业务自定义事件
+
+## 版本更新
+- **更新版本号** npm version patch -w @bing0309/monitor 1.0.2 -> 1.0.3
+- **推送到远程npm otp是邮箱收到的验证码** npm publish -w @bing0309/monitor --otp=XXXXXX
