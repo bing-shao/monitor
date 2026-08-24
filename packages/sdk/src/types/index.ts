@@ -12,6 +12,8 @@ export enum ReportType {
   RESOURCE_ERROR = 'resource_error',
   /** Vue 组件错误 */
   VUE_ERROR = 'vue_error',
+  /** React 组件错误 */
+  REACT_ERROR = 'react_error',
   /** 页面性能指标 */
   PERFORMANCE = 'performance',
   /** 用户行为 */
@@ -101,6 +103,8 @@ export interface ErrorDetail {
   sourceUrl?: string;
   /** Vue 错误：组件名 */
   componentName?: string;
+  /** React 错误：组件堆栈 */
+  componentStack?: string;
   /** 用户行为栈 */
   breadcrumbs?: BreadcrumbData[];
 }
@@ -155,6 +159,8 @@ export interface ReportData {
   pageTitle?: string;
   /** 设备信息 */
   device: DeviceInfo;
+  /** 上报序号（自动生成，用于去重 / 重试计数） */
+  seq?: number;
   /** 发布版本 */
   release?: string;
   /** 环境 */
@@ -214,7 +220,9 @@ export interface MonitorOptions {
   release?: string;
   /** 运行环境 */
   environment?: string;
-  /** Vue 应用实例（可选，自动接入 Vue 错误监听） */
+  /** 前端框架类型：vue / react（可选，自动接入对应框架的错误监听） */
+  framework?: 'vue' | 'react';
+  /** Vue 应用实例（可选，framework 为 vue 时自动接入 Vue 错误监听；兼容旧用法直接传 vue） */
   vue?: unknown;
   /** 是否监控性能指标（默认 true） */
   performance?: boolean;

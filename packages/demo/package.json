@@ -9,7 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@monitor/sdk": "file:../sdk",
+    "@bing0309/monitor": "file:../sdk",
     "vue": "^3.4.31"
   },
   "devDependencies": {

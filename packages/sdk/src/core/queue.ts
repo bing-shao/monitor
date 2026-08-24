@@ -14,7 +14,8 @@ export class Queue {
   private batchSize: number;
   private flushInterval: number;
   private timer: number | null = null;
-  private retryTimes: WeakMap<ReportData, number> = new WeakMap();
+  /** 重试计数（key 用 time+type+seq，避免从 localStorage 反序列化后对象引用失效） */
+  private retryTimes: Map<string, number> = new Map();
   private debugEnabled: boolean;
   /** 手动暂停（页面隐藏时暂停上报） */
   paused = false;
@@ -67,20 +68,28 @@ export class Queue {
     this.transport.send(all, this.debugEnabled);
   }
 
+  /** 数据唯一 key（time + type + seq），序列化往返后仍稳定 */
+  private keyOf(data: ReportData): string {
+    return `${data.time}-${data.type}-${data.seq ?? ''}`;
+  }
+
   /** 上报成功回调 */
   private onSuccess(data: ReportData): void {
     this.transport.removePending([data]);
+    this.retryTimes.delete(this.keyOf(data));
   }
 
   /** 上报失败回调：记录重试次数，超过上限丢弃 */
   private onFail(data: ReportData): void {
-    const times = this.retryTimes.get(data) || 0;
+    const key = this.keyOf(data);
+    const times = this.retryTimes.get(key) || 0;
     if (times >= this.transport.getRetryLimit()) {
       this.transport.removePending([data]);
+      this.retryTimes.delete(key);
       debug({ debug: this.debugEnabled }, `丢弃上报失败数据`, data);
       return;
     }
-    this.retryTimes.set(data, times + 1);
+    this.retryTimes.set(key, times + 1);
   }
 
   get size(): number {

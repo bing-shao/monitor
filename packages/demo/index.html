@@ -28,7 +28,7 @@
       </p>
       <p class="steps">
         打开管理端 <code>http://localhost:5173</code> 即可看到本页面产生的事件。
-        下面按钮分别演示 <b>JS 错误 / Promise 错误 / 资源错误 / Vue 错误 / 失败请求 / 自定义事件</b>。
+        下面按钮分别演示 <b>JS 错误 / Promise 错误 / 资源错误 / Vue 错误 / 失败请求 / 自定义事件 / 枚举上报</b>。
       </p>
 
       <div class="grid">
@@ -40,6 +40,9 @@
         <button id="btn-track">上报自定义事件</button>
         <button id="btn-report">手动上报一条错误</button>
         <button id="btn-white">模拟白屏元素</button>
+        <button id="btn-enum-report">ReportType 手动上报</button>
+        <button id="btn-enum-breadcrumb">BehaviorType 添加行为</button>
+        <button id="btn-enum-request">RequestMethod 请求记录</button>
       </div>
 
       <h2>演示日志</h2>

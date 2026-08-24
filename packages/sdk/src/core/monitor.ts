@@ -25,6 +25,7 @@ import { BehaviorPlugin } from '../plugins/behavior';
 import { RequestPlugin } from '../plugins/request';
 import { WhiteScreenPlugin } from '../plugins/whiteScreen';
 import { VuePlugin } from '../plugins/vue';
+import { ReactPlugin } from '../plugins/react';
 
 const DEFAULT_OPTIONS: Partial<MonitorOptions> = {
   enabled: true,
@@ -97,7 +98,13 @@ export class Monitor {
     if (this.options.behavior !== false) this.use(new BehaviorPlugin());
     if (this.options.request !== false) this.use(new RequestPlugin());
     if (this.options.whiteScreen !== false) this.use(new WhiteScreenPlugin());
-    if (this.options.vue) this.use(new VuePlugin(this.options.vue));
+    // 框架错误监听：framework 显式声明，或兼容旧用法直接传 vue 实例
+    if (this.options.framework === 'react') {
+      this.use(new ReactPlugin());
+    }
+    if (this.options.vue || this.options.framework === 'vue') {
+      this.use(new VuePlugin(this.options.vue));
+    }
   }
 
   /** 注册插件 */

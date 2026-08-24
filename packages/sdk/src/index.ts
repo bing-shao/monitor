@@ -3,12 +3,13 @@
  *
  * 用法：
  * ```ts
- * import Monitor from '@monitor/sdk';
+ * import Monitor from '@bing0309/monitor';
  *
  * Monitor.init({
  *   appId: 'web-main',
  *   reportUrl: 'http://localhost:3001/report',
- *   vue: app,          // 可选：接入 Vue 错误监听
+ *   framework: 'vue',  // 可选：'vue' | 'react'，自动接入对应框架错误监听
+ *   vue: app,          // Vue3 可选：传 app 实例
  *   debug: true,
  * });
  * ```
@@ -42,6 +43,9 @@ export class MonitorSDK {
 }
 
 export { Monitor };
+export { VuePlugin } from './plugins/vue';
+export { ReactPlugin, createReactErrorBoundary } from './plugins/react';
+export type { ReactLike, ErrorBoundaryOptions } from './plugins/react';
 export { ReportType, BehaviorType, RequestMethod } from './types';
 export type {
   MonitorOptions,
@@ -56,5 +60,5 @@ export type {
   UserInfo,
 } from './types';
 
-/** 兼容性默认导出：`import Monitor from '@monitor/sdk'` 或 UMD 全局 `MonitorSDK` */
+/** 兼容性默认导出：`import Monitor from '@bing0309/monitor'` 或 UMD 全局 `MonitorSDK` */
 export default MonitorSDK;

@@ -1,6 +1,6 @@
 {
-  "name": "@monitor/sdk",
-  "version": "1.0.0",
+  "name": "@bing0309/monitor",
+  "version": "1.0.2",
   "description": "前端监控 SDK：错误 / 性能 / 行为 / 请求 / 白屏监控，Rollup 打包",
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",
@@ -35,8 +35,5 @@
     "rollup": "^4.18.1",
     "rollup-plugin-dts": "^6.1.1",
     "typescript": "^5.5.4"
-  },
-  "dependencies": {
-    "@monitor/sdk": "^1.0.0"
   }
 }

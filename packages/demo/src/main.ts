@@ -3,7 +3,7 @@
  * 展示完整初始化方式，并演示各种监控场景的触发。
  */
 import { createApp, defineComponent, h } from 'vue';
-import Monitor from '@monitor/sdk';
+import Monitor, { ReportType, BehaviorType, RequestMethod } from '@bing0309/monitor';
 
 // 1. 初始化监控 SDK
 const monitor = Monitor.init({
@@ -64,6 +64,40 @@ bind('btn-report', () => {
 bind('btn-white', () => {
   log('已清空页面内容（用于白屏检测）');
   document.body.innerHTML = '<div style="height:100vh"></div>';
+});
+
+// 3.5 枚举使用演示：ReportType / BehaviorType / RequestMethod
+bind('btn-enum-report', () => {
+  log('已用 ReportType.REACT_ERROR 手动上报一条 React 组件错误');
+  monitor.report({
+    type: ReportType.REACT_ERROR,
+    message: 'React 组件错误（枚举演示）',
+    stack: 'Error: React 组件错误（枚举演示）\n    at Button (src/App.tsx:10:5)',
+    componentStack: '    at Button\n    at App\n    at div',
+  });
+});
+
+bind('btn-enum-breadcrumb', () => {
+  log('已用 BehaviorType.CUSTOM 添加一条用户行为');
+  monitor.addBreadcrumb({
+    type: BehaviorType.CUSTOM,
+    message: '用户点击了「BehaviorType 添加行为」按钮',
+    pageUrl: location.href,
+    time: Date.now(),
+    data: { source: 'enum-demo' },
+  });
+});
+
+bind('btn-enum-request', () => {
+  log('已用 RequestMethod.POST 手动上报一条请求记录');
+  monitor.report({
+    type: ReportType.REQUEST,
+    method: RequestMethod.POST,
+    url: '/api/enum-demo',
+    status: 200,
+    duration: 88,
+    success: true,
+  });
 });
 
 // 3. Vue 错误演示（监听全局错误）

@@ -7,11 +7,11 @@
     "packages/*"
   ],
   "scripts": {
-    "build:sdk": "npm run build -w @monitor/sdk",
+    "build:sdk": "npm run build -w @bing0309/monitor",
     "dev:server": "npm run dev -w @monitor/server",
     "dev:dashboard": "npm run dev -w @monitor/dashboard",
     "dev:demo": "npm run dev -w @monitor/demo",
-    "build:all": "npm run build -w @monitor/sdk && npm run build -w @monitor/dashboard"
+    "build:all": "npm run build -w @bing0309/monitor && npm run build -w @monitor/dashboard"
   },
   "devDependencies": {
     "typescript": "^5.5.4"
