@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SDK Demo - 前端监控</title>
+    <style>
+      body { font-family: -apple-system, 'PingFang SC', sans-serif; background: #0f1420; color: #d7e0f0; margin: 0; padding: 40px 20px; }
+      .wrap { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 24px; }
+      p.sub { color: #8a97b5; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+      button { padding: 14px; border-radius: 10px; border: 1px solid #26314d; background: #171e2e; color: #d7e0f0; font-size: 14px; cursor: pointer; transition: 0.15s; }
+      button:hover { border-color: #3b82f6; color: #3b82f6; }
+      .log { margin-top: 24px; background: #0b1019; border: 1px solid #26314d; border-radius: 10px; padding: 14px; min-height: 60px; font-size: 12px; font-family: Menlo, monospace; color: #a5b4fc; white-space: pre-wrap; }
+      .status { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(34,197,94,.15); color: #22c55e; font-size: 13px; }
+      h2 { font-size: 16px; margin-top: 28px; }
+      .steps { color: #8a97b5; font-size: 13px; line-height: 2; }
+      code { background: #171e2e; padding: 2px 6px; border-radius: 4px; color: #a5b4fc; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>前端监控 SDK Demo</h1>
+      <p class="sub">
+        <span class="status">● SDK 已接入</span>
+        &nbsp;数据上报至 <code>http://localhost:3001/report</code>
+      </p>
+      <p class="steps">
+        打开管理端 <code>http://localhost:5173</code> 即可看到本页面产生的事件。
+        下面按钮分别演示 <b>JS 错误 / Promise 错误 / 资源错误 / Vue 错误 / 失败请求 / 自定义事件</b>。
+      </p>
+
+      <div class="grid">
+        <button id="btn-js-error">触发 JS 运行时错误</button>
+        <button id="btn-promise">触发 Promise 拒绝</button>
+        <button id="btn-resource">触发资源加载失败</button>
+        <button id="btn-vue-error">触发 Vue 组件错误</button>
+        <button id="btn-request-fail">触发失败请求 (404)</button>
+        <button id="btn-track">上报自定义事件</button>
+        <button id="btn-report">手动上报一条错误</button>
+        <button id="btn-white">模拟白屏元素</button>
+      </div>
+
+      <h2>演示日志</h2>
+      <div class="log" id="log">等待操作…</div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

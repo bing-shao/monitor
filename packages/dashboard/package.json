@@ -1,0 +1,23 @@
+{
+  "name": "@monitor/dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "前端监控管理端（Vue3 + TypeScript + Vite）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "echarts": "^5.5.1",
+    "vue": "^3.4.31",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.5",
+    "typescript": "^5.5.4",
+    "vite": "^5.3.3",
+    "vue-tsc": "^2.0.26"
+  }
+}

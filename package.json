@@ -1,0 +1,22 @@
+{
+  "name": "frontend-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "前端监控系统：核心 SDK（Rollup + TS）+ Vue3 管理端 + 数据接收服务",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:sdk": "npm run build -w @monitor/sdk",
+    "dev:server": "npm run dev -w @monitor/server",
+    "dev:dashboard": "npm run dev -w @monitor/dashboard",
+    "dev:demo": "npm run dev -w @monitor/demo",
+    "build:all": "npm run build -w @monitor/sdk && npm run build -w @monitor/dashboard"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
